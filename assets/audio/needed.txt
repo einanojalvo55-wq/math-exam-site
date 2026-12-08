@@ -8,3 +8,8 @@
 narration-right-median-hyp.ogg  +  narration-right-median-hyp.json   (8 צעדים · משולש ישר זווית · התיכון ליתר · טקסט: narration/narration-right-median-hyp.txt)
 narration-right-angle-30.ogg  +  narration-right-angle-30.json   (9 צעדים · משולש ישר זווית · זווית של 30° · טקסט: narration/narration-right-angle-30.txt)
 narration-right-q12.ogg  +  narration-right-q12.json   (9 צעדים · משולש ישר זווית · דוגמה פתורה: שאלה 12 · טקסט: narration/narration-right-q12.txt)
+narration-quads-parallelogram.ogg  +  narration-quads-parallelogram.json   (9 צעדים · מרובעים · מקבילית · טקסט: narration/narration-quads-parallelogram.txt)
+narration-quads-special.ogg  +  narration-quads-special.json   (8 צעדים · מרובעים · מלבן, מעוין וריבוע · טקסט: narration/narration-quads-special.txt)
+narration-quads-kite.ogg  +  narration-quads-kite.json   (8 צעדים · מרובעים · דלתון · טקסט: narration/narration-quads-kite.txt)
+narration-quads-trapezoid.ogg  +  narration-quads-trapezoid.json   (9 צעדים · מרובעים · טרפז · טקסט: narration/narration-quads-trapezoid.txt)
+narration-quads-areas.ogg  +  narration-quads-areas.json   (7 צעדים · מרובעים · שטחים של מרובעים · טקסט: narration/narration-quads-areas.txt)
