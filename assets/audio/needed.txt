@@ -13,3 +13,5 @@ narration-quads-special.ogg  +  narration-quads-special.json   (8 צעדים · 
 narration-quads-kite.ogg  +  narration-quads-kite.json   (8 צעדים · מרובעים · דלתון · טקסט: narration/narration-quads-kite.txt)
 narration-quads-trapezoid.ogg  +  narration-quads-trapezoid.json   (9 צעדים · מרובעים · טרפז · טקסט: narration/narration-quads-trapezoid.txt)
 narration-quads-areas.ogg  +  narration-quads-areas.json   (7 צעדים · מרובעים · שטחים של מרובעים · טקסט: narration/narration-quads-areas.txt)
+narration-similar-theorems.ogg  +  narration-similar-theorems.json   (7 צעדים · דמיון משולשים · משפטי הדמיון · טקסט: narration/narration-similar-theorems.txt)
+narration-similar-analytic.ogg  +  narration-similar-analytic.json   (7 צעדים · דמיון משולשים · דמיון בגאומטריה אנליטית · טקסט: narration/narration-similar-analytic.txt)
