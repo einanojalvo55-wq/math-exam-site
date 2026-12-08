@@ -35,7 +35,7 @@ window.MS = window.MS || {};
     const t = (last && watched(last) < vids(last).length) ? last : ready.find(x => watched(x) < vids(x).length);
     if (!t) return null;
     const i = nextVideoIn(t);
-    return { t, i, v: vids(t)[i], started: ready.some(x => watched(x) > 0) };
+    return { t, i, v: vids(t)[i], started: !!S.lastTopic || ready.some(x => watched(x) > 0) };
   }
 
   /* ---------- ספירה לאחור חיה ---------- */

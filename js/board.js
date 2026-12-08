@@ -501,7 +501,7 @@ window.MS = window.MS || {};
       if (document.fonts) { document.fonts.ready.then(this.refit); document.fonts.addEventListener('loadingdone', this.refit); }
       this.ro.observe(root.querySelector('.bp-stage'));
       this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
-      manifest().then(m => this.setupAudio(m[this.key]));
+      this.ready = manifest().then(m => this.setupAudio(m[this.key])).catch(() => { });
     }
 
     /* מקטינים שורה שלא נכנסת ברוחב הלוח (אחרי שהגופנים נטענו) */
@@ -680,6 +680,7 @@ window.MS = window.MS || {};
     }
     async play(from) {
       const gen = ++this.gen; this.playing = true;
+      if (!this.audio && this.ready) { this.ui(); await this.ready; if (gen !== this.gen) return; } // מחכים שהאודיו יהיה מוכן לפני הצעד הראשון
       if (!this.root.contains(document.activeElement)) this.root.focus({ preventScroll: true });
       for (let k = from; k < this.v.steps.length; k++) {
         this.cur = k; this.finished = false; this.ui();

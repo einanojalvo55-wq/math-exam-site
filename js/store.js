@@ -43,7 +43,7 @@ window.MS = window.MS || {};
     isSolved(id) { const r = data.q[id]; return !!(r && r.right > 0); },
     lastResult(id) { const r = data.q[id]; return r ? r.last : null; },
 
-    /* correct=true: ידעתי. correct=false: טעיתי או נעזרתי בפתרון */
+    /* correct=true: ידעתי. correct=false: טעיתי או השתמשתי בפתרון */
     record(id, correct) {
       const t = today();
       const r = data.q[id] || { box: 0, right: 0, wrong: 0, due: t, seen: 0 };
