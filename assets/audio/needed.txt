@@ -5,3 +5,6 @@
 קובץ התזמונים: {"steps": [{"start": 0.0, "end": 7.9}, {"start": 7.9, "end": 15.2}, ...]}: התחלה וסוף של כל צעד, בשניות.
 אחרי שמוסיפים הקלטות: python3 tools/audio.py ואז node tools/build.js
 
+narration-right-median-hyp.ogg  +  narration-right-median-hyp.json   (8 צעדים · משולש ישר זווית · התיכון ליתר · טקסט: narration/narration-right-median-hyp.txt)
+narration-right-angle-30.ogg  +  narration-right-angle-30.json   (9 צעדים · משולש ישר זווית · זווית של 30° · טקסט: narration/narration-right-angle-30.txt)
+narration-right-q12.ogg  +  narration-right-q12.json   (9 צעדים · משולש ישר זווית · דוגמה פתורה: שאלה 12 · טקסט: narration/narration-right-q12.txt)
