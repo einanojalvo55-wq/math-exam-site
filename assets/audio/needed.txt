@@ -20,3 +20,6 @@ narration-midseg-trapezoid.ogg  +  narration-midseg-trapezoid.json   (7 צעדי
 narration-midseg-example.ogg  +  narration-midseg-example.json   (7 צעדים · קטע אמצעים · דוגמה פתורה: המשפט ההפוך · טקסט: narration/narration-midseg-example.txt)
 narration-transform-basics.ogg  +  narration-transform-basics.json   (7 צעדים · טרנספורמציות · הזזה, שיקוף וסיבוב · טקסט: narration/narration-transform-basics.txt)
 narration-transform-solve.ogg  +  narration-transform-solve.json   (7 צעדים · טרנספורמציות · פתרון שאלה: שלוש טרנספורמציות · טקסט: narration/narration-transform-solve.txt)
+narration-normal-intro.ogg  +  narration-normal-intro.json   (7 צעדים · התפלגות נורמלית · ההתפלגות הנורמלית · טקסט: narration/narration-normal-intro.txt)
+narration-normal-zscore.ogg  +  narration-normal-zscore.json   (7 צעדים · התפלגות נורמלית · ציון תקן · טקסט: narration/narration-normal-zscore.txt)
+narration-normal-heights.ogg  +  narration-normal-heights.json   (7 צעדים · התפלגות נורמלית · דוגמה פתורה: גבהים · טקסט: narration/narration-normal-heights.txt)
