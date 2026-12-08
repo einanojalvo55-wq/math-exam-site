@@ -247,7 +247,7 @@ main:focus { outline: none }
 .thm .n { flex: none; min-width: 46px; height: 46px; padding: 0 6px; border-radius: 14px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-2); font-family: Rubik, sans-serif; font-size: 18px; font-weight: 700 }
 .thm p { margin-bottom: 4px }
 .thm .use { color: var(--muted); font-size: 16px; margin: 0 }
-.tbl-wrap { overflow-x: auto; margin: 8px 0 }
+.tbl-wrap { overflow-x: auto; margin: 8px 0; position: relative }
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16.5px; min-width: 520px }
 .tbl th, .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top }
 .tbl th { background: var(--primary-soft); color: var(--primary-2); font-family: Rubik, sans-serif; font-weight: 600 }
@@ -280,7 +280,7 @@ main:focus { outline: none }
 .bp-pen { opacity: 0; transition: opacity .18s ease }
 .bp-notes { position: absolute; direction: rtl; z-index: 2; color: #1f2a3a }
 .bn-line { position: absolute; inset-inline: 0; height: var(--lh); display: flex; align-items: center; justify-content: flex-start; white-space: nowrap }
-.bn-in { display: inline-block; font-family: Rubik, Assistant, sans-serif; font-weight: 500; line-height: 1.25; padding: .05em .15em; transform-origin: right center }
+.bn-in { flex: none; display: inline-block; font-family: Rubik, Assistant, sans-serif; font-weight: 500; line-height: 1.25; padding: .05em .15em; transform-origin: right center }
 .bn-in .katex { font-size: 1.2em }
 .bn-line.boxed .bn-in { border: 2px solid currentColor; border-radius: .35em; padding: .02em .4em }
 .bp-big {

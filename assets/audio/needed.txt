@@ -18,3 +18,5 @@ narration-similar-analytic.ogg  +  narration-similar-analytic.json   (7 צעדי
 narration-midseg-triangle.ogg  +  narration-midseg-triangle.json   (7 צעדים · קטע אמצעים · קטע אמצעים במשולש · טקסט: narration/narration-midseg-triangle.txt)
 narration-midseg-trapezoid.ogg  +  narration-midseg-trapezoid.json   (7 צעדים · קטע אמצעים · קטע אמצעים בטרפז · טקסט: narration/narration-midseg-trapezoid.txt)
 narration-midseg-example.ogg  +  narration-midseg-example.json   (7 צעדים · קטע אמצעים · דוגמה פתורה: המשפט ההפוך · טקסט: narration/narration-midseg-example.txt)
+narration-transform-basics.ogg  +  narration-transform-basics.json   (7 צעדים · טרנספורמציות · הזזה, שיקוף וסיבוב · טקסט: narration/narration-transform-basics.txt)
+narration-transform-solve.ogg  +  narration-transform-solve.json   (7 צעדים · טרנספורמציות · פתרון שאלה: שלוש טרנספורמציות · טקסט: narration/narration-transform-solve.txt)
