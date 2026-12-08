@@ -1,8 +1,8 @@
-/* המסכים של האתר והמעבר ביניהם: בית, נושאים, שיעור בנושא, תרגול */
+/* המסכים של האתר והמעבר ביניהם: בית, נושאים, עמוד נושא (סרטונים, הסבר, תרגול), תרגול */
 window.MS = window.MS || {};
 (function () {
   const main = document.getElementById('main');
-  const { h, ICON } = MS.ui;
+  const { ICON } = MS.ui;
   const S = MS.store;
   let players = [], timers = [];
 
@@ -12,19 +12,31 @@ window.MS = window.MS || {};
   const dayName = s => DAYS[parse(s).getDay()];
   const examAt = () => { const d = parse(MS.EXAM_DATE); d.setHours(MS.EXAM_TIME[0], MS.EXAM_TIME[1], 0, 0); return d; };
   const I = {
-    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" transform="matrix(-1 0 0 1 24 0)"/></svg>',
     target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.8 0-4.2-3.2-6.6-4.3-10.2-.3 2.4-1.6 3.8-2.9 4.6C11.4 6.7 10 4.2 8.2 2.5 8.4 6.6 5 9.4 5 15.2 5 19.3 8 22 12 22z"/></svg>',
-    redo: ICON.redo,
-    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
   };
 
-  function solvedCount(t) { return t.questions.filter(q => S.isSolved(q.id)).length; }
-  function pct(t) { return t.ready && t.questions.length ? Math.round(100 * solvedCount(t) / t.questions.length) : 0; }
+  const vids = t => t.videos || [];
+  const watched = t => vids(t).filter(v => S.videoDone(t.id, v.id)).length;
+  const solved = t => t.questions.filter(q => S.isSolved(q.id)).length;
+  function pct(t) { const tot = vids(t).length + t.questions.length; return tot ? Math.round(100 * (watched(t) + solved(t)) / tot) : 0; }
   function bar(p, label) { return `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${label}"><i style="width:${p}%"></i></div>`; }
-  function nextTopic() { return MS.topics.find(t => t.ready && !S.topicDone(t.id)) || null; }
   function setTimer(fn, ms) { fn(); timers.push(setInterval(fn, ms)); }
+  const dur = (t, v) => MS.board.fmtDur(MS.board.videoInfo(t.id, v).dur);
+  function nextVideoIn(t) { const i = vids(t).findIndex(v => !S.videoDone(t.id, v.id)); return i < 0 ? 0 : i; }
+  /* "להמשיך מאיפה שעצרתי": הסרטון הבא שעוד לא נצפה, קודם בנושא האחרון שלמדתי */
+  function resume() {
+    const ready = MS.topics.filter(t => t.ready && vids(t).length);
+    const last = ready.find(t => t.id === S.lastTopic);
+    const t = (last && watched(last) < vids(last).length) ? last : ready.find(x => watched(x) < vids(x).length);
+    if (!t) return null;
+    const i = nextVideoIn(t);
+    return { t, i, v: vids(t)[i], started: ready.some(x => watched(x) > 0) };
+  }
 
   /* ---------- ספירה לאחור חיה ---------- */
   function countdown(el) {
@@ -40,36 +52,27 @@ window.MS = window.MS || {};
     }, 1000);
   }
 
-  /* ---------- תוכנית הלמידה ---------- */
-  function planList() {
-    const t0 = S.today();
-    const rows = MS.topics.map((t, i) => {
-      const done = S.topicDone(t.id), les = S.lesson(t.id), started = les.seen.length > 0;
-      const p = pct(t);
-      let state = 'soon', chip = `<span class="chip soon">יעלה עד ${short(t.by)}</span>`, action = `<span class="pl-wait">${I.lock}עוד לא עלה</span>`;
-      if (t.ready) {
-        state = done ? 'done' : 'ready';
-        chip = done ? `<span class="chip ok">${ICON.check}סיימתי</span>` : started ? '<span class="chip go">בתהליך</span>' : '<span class="chip go">מוכן ללמידה</span>';
-        action = `<a class="btn ${done ? 'ghost' : ''}" href="#t-${t.id}">${done ? 'לחזור על הנושא' : started ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}${ICON.next}</a>`;
-      }
-      const late = !done && t.by < t0 ? ' late' : '';
-      return `<li class="pl ${state}">
-        <span class="pl-n">${done ? ICON.check : i + 1}</span>
-        <div class="pl-main">
-          <div class="pl-top"><h3>${t.title}</h3>${chip}</div>
-          <p class="pl-note">${t.note}</p>
-          ${t.ready ? `<div class="pl-prog">${bar(p, 'התקדמות ב' + t.title)}<span>${solvedCount(t)}/${t.questions.length} שאלות</span></div>` : ''}
-          <p class="pl-date${late}">יעד: עד יום ${dayName(t.by)}, ${short(t.by)}</p>
-        </div>
-        <div class="pl-act">${action}</div>
-      </li>`;
-    }).join('');
-    return `<ol class="plan-list">${rows}
-      <li class="pl review"><span class="pl-n">${I.target}</span><div class="pl-main"><div class="pl-top"><h3>חזרה כללית ומבחני תרגול</h3></div>
-        <p class="pl-note">תרגול מעורב מכל הנושאים, שאלות שטעית בהן ומבחן לדוגמה.</p><p class="pl-date">${short(MS.REVIEW_FROM)}–${short(S.addDays(MS.EXAM_DATE, -1))}</p></div></li>
-      <li class="pl exam"><span class="pl-n">★</span><div class="pl-main"><div class="pl-top"><h3>המבחן</h3></div><p class="pl-date">יום ${dayName(MS.EXAM_DATE)}, ${short(MS.EXAM_DATE)}.2026</p></div></li>
-    </ol>`;
+  /* ---------- כרטיס נושא ---------- */
+  function topicCard(t, i) {
+    const n = vids(t).length, w = watched(t), done = S.topicDone(t.id), late = !done && t.by < S.today();
+    if (!t.ready) return `<li class="tcard soon"><span class="tc-n">${i + 1}</span><div class="tc-main"><h3>${t.title}</h3><p class="tc-note">${t.note}</p></div></li>`;
+    const k = nextVideoIn(t), allSeen = n && w === n;
+    return `<li class="tcard${done ? ' done' : ''}">
+      <a class="tc-link" href="#t-${t.id}" aria-label="${t.title}: עמוד הנושא"></a>
+      <span class="tc-n">${done ? ICON.check : i + 1}</span>
+      <div class="tc-main">
+        <h3>${t.title}</h3>
+        <p class="tc-note">${t.note}</p>
+        <p class="tc-meta"><span>${I.film}${n} סרטונים</span><span>${t.questions.length} שאלות</span><span class="${late ? 'late' : ''}">${I.cal}יעד: ${dayName(t.by)} ${short(t.by)}</span></p>
+        <div class="tc-prog">${bar(pct(t), 'התקדמות ב' + t.title)}<span>צפית ב-${w}/${n} · פתרת ${solved(t)}/${t.questions.length}</span></div>
+      </div>
+      <div class="tc-act">
+        <a class="btn" href="#v-${t.id}-${k + 1}">${I.play}${allSeen ? 'לצפות שוב' : w ? 'הסרטון הבא' : 'צפה בסרטון'}</a>
+        <a class="btn ghost" href="#practice-${t.id}">תרגול</a>
+      </div>
+    </li>`;
   }
+  const topicGrid = () => `<ol class="tgrid">${MS.topics.map(topicCard).join('')}</ol>`;
 
   /* ---------- בית ---------- */
   function home() {
@@ -78,64 +81,39 @@ window.MS = window.MS || {};
     const left = daily.ids.filter(id => !daily.done.includes(id)).length;
     const due = S.dueIds(all).length;
     const st = S.stats(all);
-    const nt = nextTopic();
-    const learnCard = nt ? (() => {
-      const les = S.lesson(nt.id), n = nt.sections.length, cur = Math.min(les.step, n - 1);
-      const started = les.seen.length > 0;
-      return `<a class="act learn" href="#t-${nt.id}">
-        <span class="act-ic">${I.book}</span>
-        <span class="act-k">${started ? 'ממשיכים ללמוד' : 'הנושא הבא ללמידה'}</span>
-        <b class="act-t">${nt.title}</b>
-        <span class="act-s">${started ? `שלב ${cur + 1} מתוך ${n}: ${nt.sections[cur].nav}` : `${n} שלבים: הסבר, סרטון לוח, דוגמה פתורה ותרגול`}</span>
-        ${bar(Math.round(100 * les.seen.length / n), 'התקדמות בשיעור')}
-        <span class="act-go">${started ? 'להמשיך מאיפה שעצרתי' : 'להתחיל ללמוד'}${ICON.next}</span></a>`;
-    })() : `<div class="act learn"><span class="act-ic">${I.book}</span><span class="act-k">ממשיכים ללמוד</span><b class="act-t">כל הנושאים שעלו נלמדו</b><span class="act-s">הנושא הבא יעלה בקרוב. בינתיים כדאי לתרגל.</span></div>`;
+    const r = resume();
+    const cta = r ? `<a class="cta" href="#v-${r.t.id}-${r.i + 1}">
+        <span class="cta-ic">${I.play}</span>
+        <span class="cta-txt"><b>${r.started ? 'להמשיך מאיפה שעצרתי' : 'להתחיל: הסרטון הראשון'}</b><span>${r.t.title} · ${r.v.title} · ${dur(r.t, r.v)} דק'</span></span>
+      </a>` : `<a class="cta" href="#practice-today"><span class="cta-ic">${I.target}</span><span class="cta-txt"><b>צפית בכל הסרטונים</b><span>עכשיו כדאי לתרגל</span></span></a>`;
     main.innerHTML = `
       <section class="hero">
         <div class="hero-in">
           <p class="kicker">מבחן אמצע · כיתה י' · 4 יח"ל</p>
           <h1>המבחן במתמטיקה</h1>
           <p class="hero-date">יום ${dayName(MS.EXAM_DATE)}, 27.12.2026 · בשעה ${MS.EXAM_TIME[0]}:${String(MS.EXAM_TIME[1]).padStart(2, '0')}</p>
-          <div class="cd" aria-live="off" aria-label="זמן שנשאר עד המבחן"></div>
-          <p class="hero-topics">גאומטריה אנליטית · משולשים ומרובעים · דמיון · קטע אמצעים · טרנספורמציות · התפלגות נורמלית</p>
+          <div class="cd" aria-label="הזמן שנשאר עד המבחן"></div>
+          <div class="hero-act">${cta}
+            <a class="cta2" href="#practice-today">${I.target}<span><b>תרגול היום</b><small>${left ? `${left} שאלות${due ? ` · ${due} לחזרה` : ''}` : 'הושלם היום'}</small></span></a>
+          </div>
         </div>
-        <div class="hero-art"></div>
+      </section>
+
+      <section class="band" id="topics-list">
+        <div class="band-head"><h2>הנושאים למבחן</h2><p class="sub">לכל נושא יש סרטונים עם המורה, הסבר כתוב, דוגמאות פתורות ותרגול.</p></div>
+        ${topicGrid()}
       </section>
 
       <section class="band">
-        <h2>מה עושים היום</h2>
-        <div class="today">
-          ${learnCard}
-          <a class="act practice" href="#practice-today">
-            <span class="act-ic">${I.target}</span>
-            <span class="act-k">תרגול היום</span>
-            <b class="act-t">${left ? `${left} שאלות מחכות לך` : 'סיימת את התרגול של היום'}</b>
-            <span class="act-s">${due ? `${due} מהן חזרה על שאלות שטעית בהן` : 'שאלות מעורבות מכל הנושאים שנלמדו'}</span>
-            ${bar(Math.round(100 * daily.done.length / Math.max(1, daily.ids.length)), 'התקדמות בתרגול היום')}
-            <span class="act-go">${left ? (daily.done.length ? 'להמשיך לתרגל' : 'להתחיל לתרגל') : 'לראות את התשובות'}${ICON.next}</span>
-          </a>
-        </div>
         <dl class="stats">
+          <div><dt>סרטונים שצפית</dt><dd>${MS.topics.reduce((s, t) => s + watched(t), 0)}<small> מתוך ${MS.topics.reduce((s, t) => s + vids(t).length, 0)}</small></dd></div>
           <div><dt>שאלות שפתרת</dt><dd>${st.solved}<small> מתוך ${st.total}</small></dd></div>
-          <div><dt>מחכות לחזרה</dt><dd>${due}</dd></div>
           <div><dt>ימי למידה ברצף</dt><dd>${S.streak()}</dd></div>
         </dl>
+        <p class="plan-note">${I.cal} נושא אחד כל יום-יומיים לפי תאריכי היעד. מ-${short(MS.REVIEW_FROM)} ועד המבחן: חזרה כללית ותרגול מעורב.</p>
       </section>
-
-      <section class="band">
-        <h2>תוכנית הלמידה עד המבחן</h2>
-        <p class="sub">נושא אחד כל יום-יומיים, ובשבוע האחרון חזרה כללית. לכל נושא יש הסבר מהבסיס, סרטון לוח עם המורה, דוגמה פתורה ותרגול.</p>
-        ${planList()}
-      </section>
-      ${S.available ? '' : '<p class="band warnline">שים לב: הדפדפן הזה לא שומר התקדמות (אולי זה מצב גלישה בסתר). האתר עובד, אבל ההתקדמות לא תישמר.</p>'}`;
+      ${S.available ? '' : '<p class="band warnline">שימו לב: הדפדפן הזה לא שומר התקדמות (אולי זה מצב גלישה בסתר). האתר עובד, אבל ההתקדמות לא תישמר.</p>'}`;
     countdown(main.querySelector('.cd'));
-    main.querySelector('.hero-art').appendChild(MS.board.figure({
-      view: [-1, 9, -1, 7], alt: 'משולש על מערכת צירים, עם תיכון וגובה',
-      items: [{ t: 'axes', step: 1 }, { t: 'seg', a: [1, 1], b: [7, 1] }, { t: 'seg', a: [7, 1], b: [2, 6] }, { t: 'seg', a: [2, 6], b: [1, 1] },
-        { t: 'seg', a: [2, 6], b: [4, 1], col: 'yellow' }, { t: 'tick', a: [1, 1], b: [4, 1] }, { t: 'tick', a: [4, 1], b: [7, 1] },
-        { t: 'seg', a: [2, 6], b: [2, 1], col: 'blue', dash: true }, { t: 'right', v: [2, 1], a: [2, 6], b: [7, 1], col: 'blue' },
-        { t: 'pt', p: [2, 6], l: 'A', pos: 'n' }, { t: 'pt', p: [1, 1], l: 'B', pos: 'sw' }, { t: 'pt', p: [7, 1], l: 'C', pos: 'se' }, { t: 'pt', p: [4, 1], l: 'M', pos: 's', col: 'yellow' }]
-    }));
   }
 
   /* ---------- כל הנושאים ---------- */
@@ -143,62 +121,90 @@ window.MS = window.MS || {};
     main.innerHTML = `
       <section class="phead"><div class="phead-in">
         <h1>הנושאים למבחן</h1>
-        <p class="sub">לפי ההודעה של המורה. כל נושא בנוי משלבים: קודם מבינים, אחר כך רואים פתרון על הלוח, ובסוף מתרגלים לבד.</p>
+        <p class="sub">לפי ההודעה של המורה, בסדר הלמידה. בכל נושא: קודם סרטונים, אחר כך הסבר כתוב, דוגמה פתורה ותרגול.</p>
       </div></section>
-      <div class="wrap">${planList()}</div>`;
+      <div class="wrap">${topicGrid()}</div>`;
   }
 
-  /* ---------- שיעור בנושא, שלב אחרי שלב ---------- */
-  function lesson(id, stepParam) {
+  /* ---------- עמוד נושא: סרטונים למעלה, ואחריהם כל השאר ---------- */
+  function lesson(id, vNum, autoplay) {
     const t = MS.topics.find(x => x.id === id);
     if (!t || !t.ready) return notFound();
-    const n = t.sections.length;
-    let k = stepParam ? Math.max(0, Math.min(n - 1, stepParam - 1)) : Math.min(S.lesson(id).step, n - 1);
-    S.setLesson(id, k);
-    const seen = S.lesson(id).seen;
-    const sec = t.sections[k];
-    const idx = MS.topics.indexOf(t);
+    const list = vids(t), idx = MS.topics.indexOf(t), nextT = MS.topics[idx + 1];
+    let cur = vNum ? Math.max(0, Math.min(list.length - 1, vNum - 1)) : (() => { const lv = S.lastVideo(id); const j = list.findIndex(v => v.id === lv); return j >= 0 && !S.videoDone(id, lv) ? j : nextVideoIn(t); })();
+    const tabs = [...t.sections.map(s => [s.id, s.tab || s.title]), ['practice', 'תרגול']];
     main.innerHTML = `
-      <section class="phead lhead"><div class="phead-in">
+      <section class="phead tp-head"><div class="phead-in">
         <a class="back" href="#topics">${I.back}כל הנושאים</a>
-        <p class="kicker">נושא ${idx + 1} מתוך ${MS.topics.length}</p>
+        <p class="kicker">נושא ${idx + 1} מתוך ${MS.topics.length} · יעד: יום ${dayName(t.by)}, ${short(t.by)}</p>
         <h1>${t.title}</h1>
-        <div class="stepper">
-          <div class="st-top"><span class="st-count">שלב <b>${k + 1}</b> מתוך ${n}: ${sec.nav}</span>
-            <button type="button" class="st-toggle" aria-expanded="false" aria-controls="st-list">כל השלבים<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-          <div class="st-bar">${t.sections.map((s, j) => `<a href="#t-${id}-${j + 1}" class="${j === k ? 'cur' : seen.includes(j) ? 'seen' : ''}" aria-label="שלב ${j + 1}: ${s.nav}"></a>`).join('')}</div>
-          <ol class="st-list" id="st-list" hidden>${t.sections.map((s, j) => `<li><a href="#t-${id}-${j + 1}" class="${j === k ? 'cur' : ''}"><span class="st-n">${seen.includes(j) && j !== k ? ICON.check : j + 1}</span>${s.title}</a></li>`).join('')}</ol>
-        </div>
+        <p class="sub">${t.subtitle || t.note}</p>
       </div></section>
-      <div class="wrap lesson">
-        <article class="sec step" id="step">
-          <p class="step-k">שלב ${k + 1}</p>
-          <h2>${sec.title}</h2>
-          ${sec.html || ''}
-          <div class="slot"></div>
-        </article>
-        <nav class="lnav" aria-label="מעבר בין שלבים">
-          ${k > 0 ? `<a class="btn ghost" href="#t-${id}-${k}">${ICON.prev}הקודם</a>` : '<span></span>'}
-          ${k < n - 1 ? `<a class="btn big" href="#t-${id}-${k + 2}"><span>הבא: ${t.sections[k + 1].nav}</span>${ICON.next}</a>` : '<button type="button" class="btn big done-btn"></button>'}
-        </nav>
-        ${k === n - 1 ? `<p class="after">אחרי שסיימת: <a href="#practice-today">לתרגול היום</a> · <a href="#home">לתוכנית הלמידה</a></p>` : ''}
+      <div class="wrap tp">
+        <section class="tp-video" aria-label="סרטון">
+          <h2 class="tp-vtitle"><span class="tp-vnum"></span><span class="tp-vname"></span></h2>
+          <div class="tp-player"></div>
+        </section>
+        <section class="vlist-box" aria-label="הסרטונים בנושא">
+          <h2 class="h-sec">הסרטונים בנושא <small>${list.length} סרטונים</small></h2>
+          <ol class="vlist">${list.map((v, i) => `<li><button type="button" class="vcard" data-v="${i}">
+            <span class="vthumb"><span class="vdur">${dur(t, v)}</span><span class="vplay">${I.play}</span></span>
+            <span class="vtxt"><span class="vk">סרטון ${i + 1}</span><b>${v.title}</b><span class="vs">${v.sub || ''}</span></span>
+            <span class="vseen" aria-label="נצפה">${ICON.check}</span>
+          </button></li>`).join('')}</ol>
+        </section>
+        <nav class="tp-tabs" aria-label="תוכן הנושא"><div class="tp-tabs-in">${tabs.map(([sid, l]) => `<button type="button" data-go="${sid}">${l}</button>`).join('')}</div></nav>
+        ${t.sections.map(s => `<article class="sec" id="sec-${s.id}"><h2>${s.title}</h2>${s.html || ''}<div class="slot"></div></article>`).join('')}
+        <article class="sec" id="sec-practice"><h2>תרגול: ${t.title}</h2>
+          <p class="lead">קודם שאלות קצרות, ואחר כך שאלות פתוחות בסגנון המבחן. בכל שאלה יש כפתור <b>"רמז"</b>, ובלחיצה נוספת <b>פתרון מלא</b>. שאלות שטעיתם בהן יחזרו בתרגול היומי.</p>
+          <div class="rn-box"></div></article>
+        <div class="tp-end">
+          <button type="button" class="btn big done-btn"></button>
+          ${nextT ? `<a class="btn ghost" href="#t-${nextT.id}">לנושא הבא: ${nextT.title}${ICON.next}</a>` : `<a class="btn ghost" href="#practice-today">לתרגול היום${ICON.next}</a>`}
+        </div>
       </div>`;
-    const slot = main.querySelector('.slot');
-    if (sec.board) { const box = document.createElement('div'); slot.appendChild(box); players.push(new MS.board.Player(box, t.scenes[sec.board])); }
-    if (sec.example) slot.appendChild(MS.ui.example(sec.example));
-    if (sec.practice) {
-      const box = document.createElement('div'); slot.appendChild(box);
-      MS.ui.runner(box, t.questions, { endLabel: 'סיום התרגול', onEnd: () => { location.hash = '#t-' + id + '-' + n; main.querySelector('.lnav').scrollIntoView({ behavior: 'smooth' }); } });
-    }
+    const vlist = main.querySelectorAll('.vcard');
+    const paintList = () => vlist.forEach((b, i) => { b.classList.toggle('cur', i === cur); b.classList.toggle('seen', S.videoDone(id, list[i].id)); b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    vlist.forEach((b, i) => { const th = b.querySelector('.vthumb'); th.prepend(MS.board.thumb(list[i])); });
+    const box = main.querySelector('.tp-player');
+    const select = (i, play) => {
+      players.forEach(p => p.destroy()); players = [];
+      cur = i;
+      const v = list[i];
+      main.querySelector('.tp-vnum').textContent = `סרטון ${i + 1} מתוך ${list.length}`;
+      main.querySelector('.tp-vname').textContent = v.title;
+      box.innerHTML = ''; box.className = 'tp-player';
+      const holder = document.createElement('div'); box.appendChild(holder);
+      const p = new MS.board.Player(holder, v, {
+        topic: id, next: list[i + 1],
+        onEnd: () => { S.setVideoDone(id, v.id); paintList(); },
+        onNext: () => { select(i + 1, true); main.querySelector('.tp-video').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+      players.push(p); MS._player = p;
+      S.setLastVideo(id, v.id);
+      history.replaceState(null, '', `#t-${id}-v${i + 1}`);
+      paintList();
+      if (play) p.autoplay();
+    };
+    main.querySelector('.vlist').addEventListener('click', e => {
+      const b = e.target.closest('.vcard'); if (!b) return;
+      select(+b.dataset.v, true);
+      const top = main.querySelector('.tp-video').getBoundingClientRect().top + scrollY - 70;
+      if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+    });
+    main.querySelector('.tp-tabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-go]'); if (!b) return;
+      const sec = document.getElementById('sec-' + b.dataset.go);
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+    });
+    for (const s of t.sections) if (s.example) main.querySelector(`#sec-${s.id} .slot`).appendChild(MS.ui.example(s.example));
+    MS.ui.runner(main.querySelector('.rn-box'), t.questions, { endLabel: 'סיום התרגול', onEnd: () => main.querySelector('.tp-end').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
     const db = main.querySelector('.done-btn');
-    if (db) {
-      const paint = () => { const d = S.topicDone(id); db.innerHTML = d ? ICON.check + 'סימנת שסיימת את הנושא' : 'סיימתי את הנושא' + ICON.check; db.classList.toggle('is-done', d); };
-      db.addEventListener('click', () => { S.setTopicDone(id, !S.topicDone(id)); paint(); });
-      paint();
-    }
-    const tg = main.querySelector('.st-toggle'), lst = main.querySelector('.st-list');
-    tg.addEventListener('click', () => { lst.hidden = !lst.hidden; tg.setAttribute('aria-expanded', String(!lst.hidden)); });
+    const paint = () => { const d = S.topicDone(id); db.innerHTML = d ? ICON.check + 'סימנת שסיימת את הנושא' : 'סיימתי את הנושא' + ICON.check; db.classList.toggle('is-done', d); };
+    db.addEventListener('click', () => { S.setTopicDone(id, !S.topicDone(id)); paint(); });
+    paint();
     MS.ui.math(main);
+    select(cur, autoplay);
   }
 
   /* ---------- תרגול ---------- */
@@ -209,7 +215,7 @@ window.MS = window.MS || {};
     main.innerHTML = `
       <section class="phead"><div class="phead-in">
         <h1>תרגול</h1>
-        <p class="sub">פותרים במחברת, ובודקים כאן. שאלה שטעית בה חוזרת למחרת, ואחרי תשובה נכונה היא חוזרת במרווחים הולכים וגדלים: 2, 4, 7 ו-14 ימים. ככה החומר נשאר בזיכרון.</p>
+        <p class="sub">פותרים במחברת ובודקים כאן. שאלה שטעיתם בה חוזרת למחרת, ואחרי תשובה נכונה היא חוזרת במרווחים הולכים וגדלים: 2, 4, 7 ו-14 ימים.</p>
       </div></section>
       <div class="wrap">
         <a class="pcard main" href="#practice-today">
@@ -218,11 +224,11 @@ window.MS = window.MS || {};
           <span class="pc-go">${ICON.next}</span></a>
         <h2 class="h-sec">תרגול לפי נושא</h2>
         <div class="pgrid">${MS.topics.map(t => t.ready
-          ? `<a class="pcard" href="#practice-${t.id}"><div><b>${t.title}</b><p>${t.questions.length} שאלות · פתרת ${solvedCount(t)}</p>${bar(pct(t), t.title)}</div><span class="pc-go">${ICON.next}</span></a>`
-          : `<div class="pcard off"><div><b>${t.title}</b><p>יעלה עד ${short(t.by)}</p></div></div>`).join('')}</div>
-        <h2 class="h-sec">שאלות שטעיתי בהן</h2>
-        ${wrong.length ? `<a class="pcard" href="#practice-mistakes"><div><b>${wrong.length} שאלות לחזרה</b><p>כל השאלות שהתשובה האחרונה שלך בהן הייתה שגויה, או שנעזרת בפתרון.</p></div><span class="pc-go">${ICON.next}</span></a>`
-          : '<p class="empty">אין כרגע שאלות לחזרה. כשתטעה בשאלה, היא תופיע כאן.</p>'}
+          ? `<a class="pcard" href="#practice-${t.id}"><div><b>${t.title}</b><p>${t.questions.length} שאלות · פתרת ${solved(t)}</p>${bar(t.questions.length ? Math.round(100 * solved(t) / t.questions.length) : 0, t.title)}</div><span class="pc-go">${ICON.next}</span></a>`
+          : `<div class="pcard off"><div><b>${t.title}</b><p>בהכנה</p></div></div>`).join('')}</div>
+        <h2 class="h-sec">שאלות לחזרה</h2>
+        ${wrong.length ? `<a class="pcard" href="#practice-mistakes"><div><b>${wrong.length} שאלות לחזרה</b><p>שאלות שהתשובה האחרונה בהן הייתה שגויה, או שראית בהן את הפתרון המלא.</p></div><span class="pc-go">${ICON.next}</span></a>`
+          : '<p class="empty">אין כרגע שאלות לחזרה. שאלה שתטעו בה תופיע כאן.</p>'}
       </div>`;
   }
 
@@ -232,14 +238,14 @@ window.MS = window.MS || {};
     if (kind === 'today') {
       const set = S.dailySet(all);
       qs = set.ids.map(MS.findQuestion).filter(Boolean);
-      title = 'תרגול היום'; sub = 'שאלות מעורבות מכל הנושאים שנלמדו, כולל חזרה על שאלות שטעית בהן.';
+      title = 'תרגול היום'; sub = 'שאלות מעורבות מכל הנושאים, כולל חזרה על שאלות שטעיתם בהן.';
     } else if (kind === 'mistakes') {
       qs = all.filter(q => MS.ui.qState(q.id) === 'bad');
-      title = 'שאלות שטעיתי בהן'; sub = 'נסה לפתור שוב, הפעם לבד.';
+      title = 'שאלות לחזרה'; sub = 'נסו לפתור שוב, הפעם בלי הפתרון.';
     } else {
       const t = MS.topics.find(x => x.id === kind && x.ready);
       if (!t) return notFound();
-      qs = t.questions; title = 'תרגול: ' + t.title; sub = `${qs.length} שאלות. קודם שאלות קצרות, ואחר כך שאלות מדף העבודה של המורה.`;
+      qs = t.questions; title = 'תרגול: ' + t.title; sub = `${qs.length} שאלות. קודם שאלות קצרות, ואחר כך שאלות פתוחות בסגנון המבחן.`;
     }
     main.innerHTML = `
       <section class="phead"><div class="phead-in">
@@ -255,9 +261,9 @@ window.MS = window.MS || {};
       onEnd: () => {
         const ok = qs.filter(q => MS.ui.qState(q.id) === 'ok').length, bad = qs.filter(q => MS.ui.qState(q.id) === 'bad').length, nw = qs.length - ok - bad;
         box.innerHTML = `<div class="summary"><h2>סיכום</h2>
-          <div class="sum-row"><div class="ok"><b>${ok}</b><span>פתרת נכון</span></div><div class="bad"><b>${bad}</b><span>לחזרה</span></div><div><b>${nw}</b><span>דילגת</span></div></div>
-          <p>${bad ? 'השאלות שטעית בהן יחזרו אליך מחר בתרגול היומי. כדאי לעבור שוב על הפתרון המלא שלהן.' : 'עבודה מצוינת!'}</p>
-          <div class="sum-btns"><a class="btn" href="#home">לתוכנית הלמידה</a><a class="btn ghost" href="#practice">לתרגולים נוספים</a></div></div>`;
+          <div class="sum-row"><div class="ok"><b>${ok}</b><span>נכון</span></div><div class="bad"><b>${bad}</b><span>לחזרה</span></div><div><b>${nw}</b><span>דילגת</span></div></div>
+          <p>${bad ? 'השאלות שסומנו לחזרה יחזרו מחר בתרגול היומי. כדאי לעבור שוב על הפתרון המלא שלהן.' : 'עבודה מצוינת!'}</p>
+          <div class="sum-btns"><a class="btn" href="#home">לדף הבית</a><a class="btn ghost" href="#practice">לתרגולים נוספים</a></div></div>`;
         box.scrollIntoView();
       }
     });
@@ -268,22 +274,27 @@ window.MS = window.MS || {};
   }
 
   /* ---------- נתב ---------- */
+  const back = document.getElementById('hback');
   function route() {
     players.forEach(p => p.destroy()); players = [];
     timers.forEach(clearInterval); timers = [];
     const hsh = (location.hash || '#home').slice(1);
-    let nav = 'home', m;
+    let nav = 'home', up = null, m;
     if (hsh === 'home' || hsh === '') home();
-    else if (hsh === 'topics') { topics(); nav = 'topics'; }
-    else if ((m = hsh.match(/^t-([a-z]+)(?:-(\d+))?$/))) { lesson(m[1], m[2] ? +m[2] : 0); nav = 'topics'; }
-    else if (hsh === 'practice') { practice(); nav = 'practice'; }
+    else if (hsh === 'topics') { topics(); nav = 'topics'; up = '#home'; }
+    else if ((m = hsh.match(/^t-([a-z]+)(?:-v(\d+))?$/))) { lesson(m[1], m[2] ? +m[2] : 0, false); nav = 'topics'; up = '#topics'; }
+    else if ((m = hsh.match(/^v-([a-z]+)-(\d+)$/))) { lesson(m[1], +m[2], true); nav = 'topics'; up = '#topics'; }
+    else if ((m = hsh.match(/^t-([a-z]+)-\d+$/))) { location.replace('#t-' + m[1]); return; }
+    else if (hsh === 'practice') { practice(); nav = 'practice'; up = '#home'; }
     else if (hsh === 'daily') { location.replace('#practice-today'); return; }
-    else if ((m = hsh.match(/^practice-([a-z]+)$/))) { practiceRun(m[1]); nav = 'practice'; }
+    else if ((m = hsh.match(/^practice-([a-z]+)$/))) { practiceRun(m[1]); nav = 'practice'; up = '#practice'; }
     else notFound();
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (back) { back.hidden = !up; if (up) back.href = up; }
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }
   window.addEventListener('hashchange', route);
-  route();
+  /* מחכים רגע לרשימת ההקלטות, כדי שמשכי הסרטונים יוצגו נכון */
+  Promise.race([MS.board.manifest(), new Promise(r => setTimeout(r, 1500))]).then(route);
 })();

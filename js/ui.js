@@ -1,4 +1,4 @@
-/* רכיבי תצוגה: שאלה אמריקאית, שאלה פתוחה עם "נתקעתי", דוגמה פתורה, שרטוט */
+/* רכיבי תצוגה: שאלה אמריקאית, שאלה פתוחה עם "רמז" ו"פתרון מלא", דוגמה פתורה, שרטוט */
 window.MS = window.MS || {};
 (function () {
   const ICON = {
@@ -42,7 +42,7 @@ window.MS = window.MS || {};
       <header class="q-head">${opts.showTopic ? `<span class="q-topic">${topicName(q.topic)}</span>` : '<span class="q-topic">שאלה קצרה</span>'}<span class="q-st">${statusChip(q.id)}</span></header>
       <div class="q-prompt">${q.prompt}</div>
       <div class="choices" role="group" aria-label="תשובות">${q.choices.map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="ltr">${'אבגד'[i]}</span><span>${c}</span></button>`).join('')}</div>
-      <div class="q-tools"><button type="button" class="btn ghost stuck">${ICON.bulb}נתקעתי</button><button type="button" class="btn ghost again" hidden>${ICON.redo}לנסות שוב</button></div>
+      <div class="q-tools"><button type="button" class="btn ghost stuck">${ICON.bulb}רמז</button><button type="button" class="btn ghost again" hidden>${ICON.redo}לנסות שוב</button></div>
       <div class="hint" hidden><b>רמז:</b> ${q.hint}</div>
       <div class="sol" hidden><b>הסבר:</b> ${q.solution}</div>
       <p class="fb" aria-live="polite"></p>
@@ -65,11 +65,11 @@ window.MS = window.MS || {};
       }
       if (e.target.closest('.stuck') && !answered) {
         stuck++;
-        if (stuck === 1) { $('.hint').hidden = false; $('.stuck').innerHTML = ICON.bulb + 'עדיין תקוע? פתרון מלא'; }
+        if (stuck === 1) { $('.hint').hidden = false; $('.stuck').innerHTML = ICON.bulb + 'פתרון מלא'; }
         else {
           $('.sol').hidden = false;
           el.querySelector(`.choice[data-i="${q.correct}"]`).classList.add('right');
-          $('.fb').textContent = 'זה בסדר להיתקע. השאלה תחזור אליך מחר, כדי לוודא שהבנת.';
+          $('.fb').textContent = 'הפתרון המלא מוצג. השאלה תחזור מחר בתרגול היומי, כדי לחזק את הדרך.';
           $('.fb').className = 'fb';
           MS.store.record(q.id, false);
           lock(); refresh();
@@ -79,7 +79,7 @@ window.MS = window.MS || {};
         answered = false; stuck = 0;
         el.querySelectorAll('.choice').forEach(b => { b.disabled = false; b.classList.remove('right', 'wrong'); });
         $('.hint').hidden = true; $('.sol').hidden = true; $('.again').hidden = true; $('.stuck').hidden = false;
-        $('.stuck').innerHTML = ICON.bulb + 'נתקעתי'; $('.fb').textContent = '';
+        $('.stuck').innerHTML = ICON.bulb + 'רמז'; $('.fb').textContent = '';
       }
     });
     math(el);
@@ -93,13 +93,13 @@ window.MS = window.MS || {};
       <div class="q-body"><div class="q-prompt">${q.prompt}</div></div>
       <ol class="parts">${q.parts.map((p, i) => `<li class="part" data-p="${i}">
         <div class="p-q"><span class="p-l">${p.label}.</span><div>${p.q}</div></div>
-        <div class="p-btns"><button type="button" class="btn small ans">בדיקת תשובה</button><button type="button" class="btn small ghost stuck">${ICON.bulb}נתקעתי</button></div>
+        <div class="p-btns"><button type="button" class="btn small ans">בדיקת תשובה</button><button type="button" class="btn small ghost stuck">${ICON.bulb}רמז</button></div>
         <div class="p-ans" hidden><b>תשובה סופית:</b> ${p.answer}</div>
         <div class="hint" hidden><b>רמז:</b> ${p.hint}</div>
         <div class="sol" hidden><b>פתרון מלא, שלב אחרי שלב:</b><ol class="steps">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
       </li>`).join('')}</ol>
       <div class="grade"><p>פתרתם במחברת ובדקתם את כל הסעיפים? <b>איך הלך?</b></p>
-        <div class="grade-btns"><button type="button" class="btn good" data-g="1">${ICON.check}פתרתי נכון</button><button type="button" class="btn bad" data-g="0">טעיתי או נעזרתי בפתרון</button></div></div>
+        <div class="grade-btns"><button type="button" class="btn good" data-g="1">${ICON.check}פתרתי נכון</button><button type="button" class="btn bad" data-g="0">טעיתי או השתמשתי בפתרון</button></div></div>
       <p class="fb" aria-live="polite"></p>
     </article>`);
     if (q.figure) el.querySelector('.q-body').appendChild(figure(q.figure));
@@ -112,7 +112,7 @@ window.MS = window.MS || {};
       }
       if (part && e.target.closest('.stuck')) {
         const b = e.target.closest('.stuck'), hint = part.querySelector('.hint'), sol = part.querySelector('.sol');
-        if (hint.hidden) { hint.hidden = false; b.innerHTML = ICON.bulb + 'עדיין תקוע? פתרון מלא'; }
+        if (hint.hidden) { hint.hidden = false; b.innerHTML = ICON.bulb + 'פתרון מלא'; }
         else { sol.hidden = false; part.querySelector('.p-ans').hidden = false; b.disabled = true; b.textContent = 'הפתרון מוצג'; sawSolution = true; }
       }
       const g = e.target.closest('[data-g]');
@@ -124,7 +124,7 @@ window.MS = window.MS || {};
           fb.textContent = 'ראית פתרון מלא באחד הסעיפים, אז השאלה תחזור מחר. ככה בודקים שהדרך נשארה בראש. בפעם הבאה נסה לפתור לבד.';
           fb.className = 'fb';
         } else {
-          fb.textContent = ok ? 'מצוין! השאלה תחזור רק בעוד כמה ימים, לחזרה קצרה.' : 'זה בדיוק בשביל זה. השאלה תחזור מחר בתרגול היומי. כדאי לעבור שוב על הפתרון המלא.';
+          fb.textContent = ok ? 'מצוין! השאלה תחזור רק בעוד כמה ימים, לחזרה קצרה.' : 'השאלה תחזור מחר בתרגול היומי. כדאי לעבור שוב על הפתרון המלא.';
           fb.className = 'fb ' + (ok ? 'good' : 'bad');
         }
         MS.store.record(q.id, ok);

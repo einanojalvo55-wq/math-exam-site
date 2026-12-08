@@ -83,6 +83,17 @@ window.MS = window.MS || {};
       return n;
     },
 
+    /* סרטונים: איזה סרטון כבר ראיתי עד הסוף, ובאיזה סרטון עצרתי */
+    videoDone(tid, vid) { const t = data.topics[tid]; return !!(t && t.vids && t.vids[vid]); },
+    setVideoDone(tid, vid) {
+      const t = data.topics[tid] = data.topics[tid] || {};
+      t.vids = Object.assign(t.vids || {}, { [vid]: today() }); t.lastVid = vid;
+      data.lastTopic = tid; markActive(); save();
+    },
+    lastVideo(tid) { const t = data.topics[tid]; return t ? t.lastVid || null : null; },
+    setLastVideo(tid, vid) { const t = data.topics[tid] = data.topics[tid] || {}; t.lastVid = vid; data.lastTopic = tid; save(); },
+    get lastTopic() { return data.lastTopic || null; },
+
     topicDone(tid) { return !!(data.topics[tid] && data.topics[tid].done); },
     setTopicDone(tid, v) { data.topics[tid] = Object.assign(data.topics[tid] || {}, { done: v, at: today() }); save(); },
 
