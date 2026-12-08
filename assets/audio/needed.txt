@@ -15,3 +15,6 @@ narration-quads-trapezoid.ogg  +  narration-quads-trapezoid.json   (9 צעדים
 narration-quads-areas.ogg  +  narration-quads-areas.json   (7 צעדים · מרובעים · שטחים של מרובעים · טקסט: narration/narration-quads-areas.txt)
 narration-similar-theorems.ogg  +  narration-similar-theorems.json   (7 צעדים · דמיון משולשים · משפטי הדמיון · טקסט: narration/narration-similar-theorems.txt)
 narration-similar-analytic.ogg  +  narration-similar-analytic.json   (7 צעדים · דמיון משולשים · דמיון בגאומטריה אנליטית · טקסט: narration/narration-similar-analytic.txt)
+narration-midseg-triangle.ogg  +  narration-midseg-triangle.json   (7 צעדים · קטע אמצעים · קטע אמצעים במשולש · טקסט: narration/narration-midseg-triangle.txt)
+narration-midseg-trapezoid.ogg  +  narration-midseg-trapezoid.json   (7 צעדים · קטע אמצעים · קטע אמצעים בטרפז · טקסט: narration/narration-midseg-trapezoid.txt)
+narration-midseg-example.ogg  +  narration-midseg-example.json   (7 צעדים · קטע אמצעים · דוגמה פתורה: המשפט ההפוך · טקסט: narration/narration-midseg-example.txt)
