@@ -428,7 +428,7 @@ window.MS = window.MS || {};
       root.setAttribute('aria-label', 'נגן סרטון: ' + video.title + '. רווח: הפעלה או השהיה. חיצים: מעבר בין צעדים.');
       root.innerHTML = `
         <div class="bp-room">
-          <div class="bp-teacher">${TEACHER}<span class="bp-name">המורה</span></div>
+          <div class="bp-teacher">${TEACHER}</div>
           <div class="bp-stage"><div class="bp-board">
             <div class="bp-notes"></div>
             <svg class="bp-hand" aria-hidden="true"><defs><linearGradient id="hSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d3ba"/><stop offset="1" stop-color="#e3a988"/></linearGradient></defs>${HAND}</svg>
@@ -456,7 +456,7 @@ window.MS = window.MS || {};
       const $ = s => root.querySelector(s);
       this.board = $('.bp-board'); this.notesEl = $('.bp-notes'); this.handSvg = $('.bp-hand'); this.pen = $('.bp-pen');
       this.text = $('.bp-text'); this.teacher = $('.bp-teacher'); this.fig = $('.t-fig'); this.quizEl = $('.bp-quiz');
-      this.text.innerHTML = iso(video.intro || 'לחצו על "הפעלת הסרטון". המורה תסביר ותכתוב על הלוח, צעד אחרי צעד.');
+      this.text.innerHTML = iso(video.intro || 'לחצו על "הפעלת הסרטון". ההסבר נכתב על הלוח צעד אחרי צעד, עם קול.');
       this.speedUi(); this.pos();
       this.face('smile');
 

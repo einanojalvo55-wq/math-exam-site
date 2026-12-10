@@ -100,7 +100,7 @@ window.MS = window.MS || {};
       </section>
 
       <section class="band" id="topics-list">
-        <div class="band-head"><h2>הנושאים למבחן</h2><p class="sub">לכל נושא יש סרטונים עם המורה, הסבר כתוב, דוגמאות פתורות ותרגול.</p></div>
+        <div class="band-head"><h2>הנושאים למבחן</h2><p class="sub">בכל נושא: סרטונים עם קול, הסבר כתוב, דוגמאות פתורות ותרגול.</p></div>
         ${topicGrid()}
       </section>
 
