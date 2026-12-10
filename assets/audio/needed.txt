@@ -5,21 +5,3 @@
 קובץ התזמונים: {"steps": [{"start": 0.0, "end": 7.9}, {"start": 7.9, "end": 15.2}, ...]}: התחלה וסוף של כל צעד, בשניות.
 אחרי שמוסיפים הקלטות: python3 tools/audio.py ואז node tools/build.js
 
-narration-right-median-hyp.ogg  +  narration-right-median-hyp.json   (8 צעדים · משולש ישר זווית · התיכון ליתר · טקסט: narration/narration-right-median-hyp.txt)
-narration-right-angle-30.ogg  +  narration-right-angle-30.json   (9 צעדים · משולש ישר זווית · זווית של 30° · טקסט: narration/narration-right-angle-30.txt)
-narration-right-q12.ogg  +  narration-right-q12.json   (9 צעדים · משולש ישר זווית · דוגמה פתורה: שאלה 12 · טקסט: narration/narration-right-q12.txt)
-narration-quads-parallelogram.ogg  +  narration-quads-parallelogram.json   (9 צעדים · מרובעים · מקבילית · טקסט: narration/narration-quads-parallelogram.txt)
-narration-quads-special.ogg  +  narration-quads-special.json   (8 צעדים · מרובעים · מלבן, מעוין וריבוע · טקסט: narration/narration-quads-special.txt)
-narration-quads-kite.ogg  +  narration-quads-kite.json   (8 צעדים · מרובעים · דלתון · טקסט: narration/narration-quads-kite.txt)
-narration-quads-trapezoid.ogg  +  narration-quads-trapezoid.json   (9 צעדים · מרובעים · טרפז · טקסט: narration/narration-quads-trapezoid.txt)
-narration-quads-areas.ogg  +  narration-quads-areas.json   (7 צעדים · מרובעים · שטחים של מרובעים · טקסט: narration/narration-quads-areas.txt)
-narration-similar-theorems.ogg  +  narration-similar-theorems.json   (7 צעדים · דמיון משולשים · משפטי הדמיון · טקסט: narration/narration-similar-theorems.txt)
-narration-similar-analytic.ogg  +  narration-similar-analytic.json   (7 צעדים · דמיון משולשים · דמיון בגאומטריה אנליטית · טקסט: narration/narration-similar-analytic.txt)
-narration-midseg-triangle.ogg  +  narration-midseg-triangle.json   (7 צעדים · קטע אמצעים · קטע אמצעים במשולש · טקסט: narration/narration-midseg-triangle.txt)
-narration-midseg-trapezoid.ogg  +  narration-midseg-trapezoid.json   (7 צעדים · קטע אמצעים · קטע אמצעים בטרפז · טקסט: narration/narration-midseg-trapezoid.txt)
-narration-midseg-example.ogg  +  narration-midseg-example.json   (7 צעדים · קטע אמצעים · דוגמה פתורה: המשפט ההפוך · טקסט: narration/narration-midseg-example.txt)
-narration-transform-basics.ogg  +  narration-transform-basics.json   (7 צעדים · טרנספורמציות · הזזה, שיקוף וסיבוב · טקסט: narration/narration-transform-basics.txt)
-narration-transform-solve.ogg  +  narration-transform-solve.json   (7 צעדים · טרנספורמציות · פתרון שאלה: שלוש טרנספורמציות · טקסט: narration/narration-transform-solve.txt)
-narration-normal-intro.ogg  +  narration-normal-intro.json   (7 צעדים · התפלגות נורמלית · ההתפלגות הנורמלית · טקסט: narration/narration-normal-intro.txt)
-narration-normal-zscore.ogg  +  narration-normal-zscore.json   (7 צעדים · התפלגות נורמלית · ציון תקן · טקסט: narration/narration-normal-zscore.txt)
-narration-normal-heights.ogg  +  narration-normal-heights.json   (7 צעדים · התפלגות נורמלית · דוגמה פתורה: גבהים · טקסט: narration/narration-normal-heights.txt)
